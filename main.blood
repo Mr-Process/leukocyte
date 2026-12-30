@@ -1,0 +1,55 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+namespace blood_idioms
+
+/// One indexed idiom: a short name and the rule it stands for.
+pub struct Idiom {
+    name: str
+    rule: str
+}
+
+fn catalog() -> Vec<Idiom> {
+    let items: Vec<Idiom> = Vec.new()
+    items.push(Idiom { name: "one-writer", rule: "one writer or many readers; no lifetime syntax" })
+    items.push(Idiom { name: "clone-ladder", rule: "copy with .clone() only when the checker asks" })
+    items.push(Idiom { name: "effects-in-signature", rule: "needs and fails are written on the function" })
+    items.push(Idiom { name: "provide-at-main", rule: "wire std.sys.Host once in main" })
+    items.push(Idiom { name: "defer-release", rule: "release linear resources with defer" })
+    items.push(Idiom { name: "test-in-file", rule: "test blocks live beside the code they check" })
+    items.push(Idiom { name: "bytes-builder", rule: "build text in std.bytes.Bytes, not string concatenation" })
+    items.push(Idiom { name: "solve-with-std", rule: "reach for std.iter before a manual loop" })
+    items
+}
+
+/// Return the idioms whose name or rule contains `query` (empty query returns all).
+pub fn search(query: str) -> Vec<str> {
+    let out: Vec<str> = Vec.new()
+    let q = query.trim()
+    for it in catalog() {
+        if q == "" || it.name.contains(q) || it.rule.contains(q) {
+            out.push("${it.name}: ${it.rule}")
+        }
+    }
+    out
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let q = if args.len() > 0 { args[0] } else { "" }
+        for line in search(q) {
+            std.sys.Stdio.write_out("${line}\n")?
+        }
+    }
+}
+
+test "search finds the ownership idiom" {
+    let hits = search("writer")
+    assert hits.len() == 1
+    assert hits[0].starts_with("one-writer")
+}
+
+test "empty query returns the whole index" {
+    assert search("").len() == 8
+}
